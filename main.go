@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"scanner/data_process"
 	"scanner/indicators"
-	"scanner/unconfir"
+	"scanner/timing"
 )
 
 func in_week() bool {
@@ -35,8 +35,8 @@ func main() {
 	//send data to all scans
 	//all_scans.ControlScans(inWeek, dailyData, weeklyData, dailyIndicators, weeklyIndicators)
 
-	// For testing, we will just print out the unconfirmation symbols
-	long_list, short_list := unconfir.GetUnconfirmatinSymbols(inWeek, weeklyData, weeklyIndicators.Macd_3_6_9, weeklyIndicators.DonchianChannel_5)
-	fmt.Println("Long unconfirmation symbols:", long_list)
-	fmt.Println("Short unconfirmation symbols:", short_list)
+	// For testing, we will just print out the timing symbols
+	long_list, short_list := timing.Timing(inWeek, dailyData, weeklyData, dailyIndicators.DonchianChannel_5, weeklyIndicators.Macd_3_6_9, false)
+	fmt.Println("Long timing symbols:", long_list)
+	fmt.Println("Short timing symbols:", short_list)
 }
