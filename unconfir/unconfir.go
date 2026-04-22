@@ -119,13 +119,13 @@ func (r reqData) findBarChannelBOAfterMacdCrossZero() []int {
 			nextUpper := r.upperChannel[i+1]
 
 			isBreakout = curr.Close > currUpper
-			reentered = next.Close <= nextUpper && next.Open <= nextUpper
+			reentered = next.Close < nextUpper || (next.Close == nextUpper && next.Open <= nextUpper)
 		} else {
 			currLower := r.lowerChannel[i]
 			nextLower := r.lowerChannel[i+1]
 
 			isBreakout = curr.Close < currLower
-			reentered = next.Close >= nextLower && next.Open >= nextLower
+			reentered = next.Close > nextLower || (next.Close == nextLower && next.Open >= nextLower)
 		}
 
 		if isBreakout && reentered {
