@@ -23,7 +23,7 @@ type reqData struct {
 // long means: up trend with timing, short means: down trend with timing
 // if zeroLine is true, we will use zero line as second line for timing, otherwise we will use signal line as second line for timing
 // parameters are all weekly unless specified as daily
-func Timing(inWeek bool, daily_data, weekly_data schemas.AllSymData, dailyBarChannel schemas.DonchianChannelData, macdData schemas.MacdData, zeroLine bool) ([]string, []string) {
+func Timing(inWeek bool, daily_data, weekly_data schemas.AllSymData, dailyBarChannel schemas.DonchianChannelData, weeklyMacdData schemas.MacdData, zeroLine bool) ([]string, []string) {
 	//initialize long and short lists
 	var longList []string
 	var shortList []string
@@ -41,7 +41,7 @@ func Timing(inWeek bool, daily_data, weekly_data schemas.AllSymData, dailyBarCha
 			dailySingleSymData:  singleSymDailyData,
 			upperChannel:        dailyBarChannel.Upper[sym],
 			lowerChannel:        dailyBarChannel.Lower[sym],
-			firstLine:           macdData.Macd[sym],
+			firstLine:           weeklyMacdData.Macd[sym],
 			weeklyDataLen:       len(singleSymWeeklyData),
 			dailyDataLen:        len(singleSymDailyData),
 		}
@@ -50,7 +50,7 @@ func Timing(inWeek bool, daily_data, weekly_data schemas.AllSymData, dailyBarCha
 		if zeroLine {
 			req.secondLine = make([]float64, len(req.firstLine))
 		} else {
-			req.secondLine = macdData.Signal[sym]
+			req.secondLine = weeklyMacdData.Signal[sym]
 		}
 
 		//check if it is timing for the symbol
