@@ -2,6 +2,7 @@ package trigger
 
 import (
 	"scanner/schemas"
+	"scanner/utils"
 )
 
 func AllTriggers(dailyData schemas.AllSymData, dailyIndicators schemas.AllIndicatorsData) ([]string, []string) {
@@ -19,32 +20,11 @@ func AllTriggers(dailyData schemas.AllSymData, dailyIndicators schemas.AllIndica
 	shortTriggers := [][]string{shortTrigger1, shortTrigger2, shortTrigger3, shortTrigger4, shortTrigger5, shortTrigger6, shortTrigger7, shortTrigger8}
 
 	//long trend
-	bigLongList := appendLists(longTriggers...)
-	longList = uniqueStrings(bigLongList)
+	bigLongList := utils.AppendStringLists(longTriggers...)
+	longList = utils.UniqueStrings(bigLongList)
 	//short trend
-	bigShortList := appendLists(shortTriggers...)
-	shortList = uniqueStrings(bigShortList)
+	bigShortList := utils.AppendStringLists(shortTriggers...)
+	shortList = utils.UniqueStrings(bigShortList)
 
 	return longList, shortList
-}
-
-func appendLists(lists ...[]string) []string {
-	result := []string{}
-	for _, list := range lists {
-		result = append(result, list...)
-	}
-	return result
-}
-
-func uniqueStrings(input []string) []string {
-	seen := make(map[string]bool)
-	result := []string{}
-
-	for _, v := range input {
-		if !seen[v] {
-			seen[v] = true
-			result = append(result, v)
-		}
-	}
-	return result
 }
