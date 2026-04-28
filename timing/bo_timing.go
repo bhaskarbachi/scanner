@@ -308,8 +308,8 @@ func (r *reqData) filter1(limit int) bool {
 	}
 
 	if indexOfCloseBO == -1 {
-		//if we don't have close bo : from close BO to current bar : count should be 5 or less
-		return r.weeklyDataLen-indexOfCloseBO <= limit
+		//if we don't have close bo : from timing to current bar : count should be 5 or less
+		return r.weeklyDataLen-r.timingBOIndex <= limit
 	}
 
 	//find real close BO (if we have consective close BOs)
