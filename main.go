@@ -35,8 +35,8 @@ func main() {
 	//send data to all scans
 	//all_scans.ControlScans(inWeek, dailyData, weeklyData, dailyIndicators, weeklyIndicators)
 
-	// For testing, we will just print out the timing symbols
+	//scans
 	long_list, short_list := timing.Timing(inWeek, dailyData, weeklyData, dailyIndicators.DonchianChannel_5, weeklyIndicators.Macd_3_6_9, false)
-	fmt.Println("Long timing symbols:", long_list)
-	fmt.Println("Short timing symbols:", short_list)
+	fmt.Println(long_list)
+	fmt.Println(short_list)
 }
