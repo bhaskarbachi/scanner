@@ -37,12 +37,12 @@ func main() {
 	//all_scans.ControlScans(inWeek, dailyData, weeklyData, dailyIndicators, weeklyIndicators)
 
 	//scans
-	long_list, short_list := timing.Timing(inWeek, dailyData, weeklyData, dailyIndicators.DonchianChannel_5, weeklyIndicators.Macd_12_26_9, false)
+	long_list, short_list := timing.AllBOTimings(inWeek, dailyData, weeklyData, dailyIndicators, weeklyIndicators)
 	fmt.Println(long_list)
 	fmt.Println(short_list)
 
-	my_list1 := levels.WBar5Level(long_list, weeklyData, dailyData, weeklyIndicators.DonchianChannel_5, true, inWeek)
-	my_list2 := levels.WBar5Level(short_list, weeklyData, dailyData, weeklyIndicators.DonchianChannel_5, false, inWeek)
+	my_list1 := levels.WXLevel(long_list, weeklyData, dailyData, weeklyIndicators.DonchianChannel_5, true, inWeek)
+	my_list2 := levels.WXLevel(short_list, weeklyData, dailyData, weeklyIndicators.DonchianChannel_5, false, inWeek)
 
 	fmt.Println()
 	fmt.Println()
