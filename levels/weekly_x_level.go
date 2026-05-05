@@ -46,24 +46,24 @@ func WXLevel(symbols []string, weeklyData, dailyData schemas.AllSymData, weeklyB
 }
 
 // check single sym has w bar 5 level
-func (b *xLevelData) isWXLevel() bool {
+func (x *xLevelData) isWXLevel() bool {
 	//find recent bar 5 bos
 	var recentBarChannelBoIndex int
-	recentBarChannelBoIndex, b.channelBODir = recentWBarChannelBoIndex(b.weeklySingleSymData, b.upperChannel, b.lowerChannel)
+	recentBarChannelBoIndex, x.channelBODir = recentWBarChannelBoIndex(x.weeklySingleSymData, x.upperChannel, x.lowerChannel)
 	//if recnet weekly bar 5 bo not present
 	if recentBarChannelBoIndex <= 0 {
 		return false
 	}
 
 	//update level index and level
-	b.levelIndex = recentBarChannelBoIndex - 1
-	if b.channelBODir {
-		b.level = b.weeklySingleSymData[b.levelIndex].High
+	x.levelIndex = recentBarChannelBoIndex - 1
+	if x.channelBODir {
+		x.level = x.weeklySingleSymData[x.levelIndex].High
 	} else {
-		b.level = b.weeklySingleSymData[b.levelIndex].Low
+		x.level = x.weeklySingleSymData[x.levelIndex].Low
 	}
 
-	if !bigFilter(b.inWeek, b.long, b.levelIndex, b.level, b.weeklySingleSymData, b.dailySingleSymData, b.weeklyDataLen, b.dailyDataLen, false) {
+	if !bigFilter(x.inWeek, x.long, x.levelIndex, x.level, x.weeklySingleSymData, x.dailySingleSymData, x.weeklyDataLen, x.dailyDataLen, false) {
 		return false
 	}
 
