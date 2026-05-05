@@ -1,0 +1,138 @@
+package scan
+
+import (
+	"fmt"
+	"scanner/levels"
+	"scanner/schemas"
+	"scanner/timing"
+	"scanner/trigger"
+	"scanner/utils"
+	"slices"
+	"strconv"
+)
+
+type levelScanData struct {
+	inWeek                            bool
+	weeklyData, dailyData             schemas.AllSymData
+	weeklyIndicators, dailyIndicators schemas.AllIndicatorsData
+	longTiming, shortTiming           []string
+	longTrigger, shortTrigger         []string
+	longList, shortList               []string
+}
+
+// scan with timing from context and trigger(md) + with variable level(selected by user)
+func Level_scans(inWeek bool, weeklyData, dailyData schemas.AllSymData, weeklyIndicators, dailyIndicators schemas.AllIndicatorsData) {
+	//all bo timings
+	longTiming, shortTiming := timing.AllBOTimings(inWeek, dailyData, weeklyData, dailyIndicators, weeklyIndicators)
+	//triggers(md)
+	longTrigger, shortTrigger := trigger.AllTriggers(dailyData, dailyIndicators)
+
+	myLevelScanData := levelScanData{
+		inWeek:           inWeek,
+		weeklyData:       weeklyData,
+		dailyData:        dailyData,
+		weeklyIndicators: weeklyIndicators,
+		dailyIndicators:  dailyIndicators,
+		longTiming:       longTiming,
+		shortTiming:      shortTiming,
+		longTrigger:      longTrigger,
+		shortTrigger:     shortTrigger,
+	}
+
+	//update long list and short list with symbols which have both timing(context) and trigger(md)
+	myLevelScanData.longList, myLevelScanData.shortList = myLevelScanData.isFinalTrigger()
+
+	//scan types
+	for {
+		switch scanNumber := selectScansFromList(); scanNumber {
+		case 0:
+			return
+		case 1:
+			myLevelScanData.weekly_bar5_level_scan()
+		case 2:
+			myLevelScanData.weekly_X_level_scan()
+		default:
+			fmt.Println("wrong number")
+		}
+
+	}
+
+}
+
+// should have both cycle timing and trigger(md)
+func (l levelScanData) isFinalTrigger() ([]string, []string) {
+	var longList, shortList []string
+	for sym := range l.weeklyData {
+		//up trend
+		//any timing present in above three lists
+		hasLongTiming := slices.Index(l.longTiming, sym) != -1
+		hasLongTrigger := slices.Index(l.longTrigger, sym) != -1
+		if hasLongTiming && hasLongTrigger {
+			longList = append(longList, sym)
+		}
+
+		//down trend
+		hasShortTiming := slices.Index(l.shortTiming, sym) != -1
+		hasShortTrigger := slices.Index(l.shortTrigger, sym) != -1
+		if hasShortTiming && hasShortTrigger {
+			shortList = append(shortList, sym)
+		}
+	}
+
+	return longList, shortList
+}
+
+//--------------------------------------heleprs-----------------------------
+
+func (l levelScanData) weekly_bar5_level_scan() {
+	finalLongList := levels.WBar5Level(l.longList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_5, true, l.inWeek)
+	finalShortList := levels.WBar5Level(l.shortList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_5, false, l.inWeek)
+	printLists(finalLongList, finalShortList)
+	exportToTLS("bar5Level", finalLongList, finalShortList)
+}
+
+func (l levelScanData) weekly_X_level_scan() {
+	finalLongList := levels.WXLevel(l.longList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_5, true, l.inWeek)
+	finalShortList := levels.WXLevel(l.shortList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_5, false, l.inWeek)
+	printLists(finalLongList, finalShortList)
+	exportToTLS("bar5Level", finalLongList, finalShortList)
+}
+
+func selectScansFromList() int {
+	fmt.Println()
+	fmt.Println("select below scans with timing and trigger:")
+	fmt.Println("1. weekly_bar5_level scan")
+	fmt.Println("2. weekly_x_level scan")
+	fmt.Println("0. no scan")
+
+	fmt.Print("your choince:")
+	var numberInput string
+
+	n, err := fmt.Scan(&numberInput)
+
+	if err != nil || n != 1 {
+		fmt.Println("Input error:")
+		panic(err)
+	}
+
+	scanNumber, err := strconv.Atoi(numberInput)
+	if err != nil {
+		fmt.Println("err converting scan number into string")
+		panic(err)
+	}
+
+	return scanNumber
+}
+
+func printLists(finalLongList, finalShortList []string) {
+	fmt.Println()
+	fmt.Println("long:", len(finalLongList))
+	fmt.Println(finalLongList)
+	fmt.Println("short:", len(finalShortList))
+	fmt.Println(finalShortList)
+}
+
+func exportToTLS(fileName string, finalLongList, finalShortList []string) {
+	utils.WriteSymbolsToTLS(finalLongList, fileName+"_l", "timing")
+	utils.WriteSymbolsToTLS(finalShortList, fileName+"_s", "timing")
+}

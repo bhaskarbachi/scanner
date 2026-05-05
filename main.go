@@ -4,8 +4,7 @@ import (
 	"fmt"
 	"scanner/data_process"
 	"scanner/indicators"
-	"scanner/levels"
-	"scanner/timing"
+	"scanner/scan"
 )
 
 func in_week() bool {
@@ -37,17 +36,7 @@ func main() {
 	//all_scans.ControlScans(inWeek, dailyData, weeklyData, dailyIndicators, weeklyIndicators)
 
 	//scans
-	long_list, short_list := timing.AllBOTimings(inWeek, dailyData, weeklyData, dailyIndicators, weeklyIndicators)
-	fmt.Println(long_list)
-	fmt.Println(short_list)
-
-	my_list1 := levels.WXLevel(long_list, weeklyData, dailyData, weeklyIndicators.DonchianChannel_5, true, inWeek)
-	my_list2 := levels.WXLevel(short_list, weeklyData, dailyData, weeklyIndicators.DonchianChannel_5, false, inWeek)
-
-	fmt.Println()
-	fmt.Println()
-	fmt.Println(my_list1)
-	fmt.Println(my_list2)
+	scan.Level_scans(inWeek, weeklyData, dailyData, weeklyIndicators, dailyIndicators)
 
 }
 
