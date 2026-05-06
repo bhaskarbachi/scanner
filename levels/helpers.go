@@ -20,6 +20,39 @@ func recentWBarChannelBoIndex(weeklySingleSymData schemas.SingleSymData, upperCh
 	return -1, false
 }
 
+// returns range BO index and direction of that bo as bool
+// true for long and false for short for direction
+// if no bo returns -1, false
+func recentWRangeBoIndex(weeklySingleSymData schemas.SingleSymData, limit, weeklyDataLen int, inWeek bool) (int, bool) {
+
+	rangeBOIndex := -1
+	rangeDirection := false
+	for i := weeklyDataLen - 1; i >= weeklyDataLen-limit; i-- {
+		currClose := weeklySingleSymData[i].Close
+		currHigh := weeklySingleSymData[i-1].High
+		currLow := weeklySingleSymData[i-1].Low
+
+		// upper channel BO
+		if currClose > currHigh {
+			rangeBOIndex = i
+			rangeDirection = true
+			break
+		}
+		// lower channel BO
+		if currClose < currLow {
+			rangeBOIndex = i
+			rangeDirection = false
+			break
+		}
+	}
+	//make sure bo is not in  in-week
+	if inWeek && weeklyDataLen-1 == rangeBOIndex {
+		return -1, false
+	}
+
+	return rangeBOIndex, rangeDirection
+}
+
 // is recent weekly and daily bar touching level
 // is recent weekly and daily bar fav close of level
 // filters: one filte should be true

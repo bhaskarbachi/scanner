@@ -53,6 +53,8 @@ func Level_scans(inWeek bool, weeklyData, dailyData schemas.AllSymData, weeklyIn
 			myLevelScanData.weekly_X_level_scan()
 		case 3:
 			myLevelScanData.weekly_first_Y_level_scan()
+		case 4:
+			myLevelScanData.weekly_rangeBO_level_scan()
 		default:
 			fmt.Println("wrong number")
 		}
@@ -97,14 +99,21 @@ func (l levelScanData) weekly_X_level_scan() {
 	finalLongList := levels.WXLevel(l.longList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_5, true, l.inWeek)
 	finalShortList := levels.WXLevel(l.shortList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_5, false, l.inWeek)
 	printLists(finalLongList, finalShortList)
-	exportToTLS("bar5Level", finalLongList, finalShortList)
+	exportToTLS("xLevel", finalLongList, finalShortList)
 }
 
 func (l levelScanData) weekly_first_Y_level_scan() {
 	finalLongList := levels.WFirstYLevel(l.longList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_5, true, l.inWeek)
 	finalShortList := levels.WFirstYLevel(l.shortList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_5, false, l.inWeek)
 	printLists(finalLongList, finalShortList)
-	exportToTLS("bar5Level", finalLongList, finalShortList)
+	exportToTLS("firstYLevel", finalLongList, finalShortList)
+}
+
+func (l levelScanData) weekly_rangeBO_level_scan() {
+	finalLongList := levels.WRangeBOLevel(l.longList, l.weeklyData, l.dailyData, true, l.inWeek)
+	finalShortList := levels.WRangeBOLevel(l.shortList, l.weeklyData, l.dailyData, false, l.inWeek)
+	printLists(finalLongList, finalShortList)
+	exportToTLS("rangeBOLevel", finalLongList, finalShortList)
 }
 
 func selectScansFromList() int {
@@ -114,6 +123,7 @@ func selectScansFromList() int {
 	fmt.Println("1. weekly_bar5_level scan")
 	fmt.Println("2. weekly_x_level scan")
 	fmt.Println("3. weekly_first_y_level_scan")
+	fmt.Println("4. weekly_rangeBO_level_scan")
 
 	fmt.Print("your choince:")
 	var numberInput string
