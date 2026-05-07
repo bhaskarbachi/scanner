@@ -66,24 +66,24 @@ func recentWAdvLevelBOIndex(weeklySingleSymData schemas.SingleSymData, limit, we
 		prevLow2 := weeklySingleSymData[i-2].Low
 
 		//prev 2 bar range bo
-		if long && currClose > prevHigh2 {
+		if long {
+			bo := currClose > prevHigh2
 			//previous bar is adv test of previous 2 bar
 			advTest := isTest(!long, weeklySingleSymData[i-1], prevHigh2)
 			//prev bar should adv test of prev 2 high
-			if !advTest {
+			if !(bo && advTest) {
 				continue
 			}
 
 			rangeBOIndex = i
 			rangeDirection = true
 			break
-		}
-		//prev 2 bar range bo
-		if !long && currClose < prevLow2 {
+		} else {
+			bo := currClose < prevLow2
 			//previous bar is adv test of previous 2 bar
 			advTest := isTest(!long, weeklySingleSymData[i-1], prevLow2)
 			//prev bar should adv test of prev 2 high
-			if !advTest {
+			if !(bo && advTest) {
 				continue
 			}
 			rangeBOIndex = i
