@@ -29,17 +29,68 @@ func recentWRangeBoIndex(weeklySingleSymData schemas.SingleSymData, limit, weekl
 	rangeDirection := false
 	for i := weeklyDataLen - 1; i >= weeklyDataLen-limit; i-- {
 		currClose := weeklySingleSymData[i].Close
-		currHigh := weeklySingleSymData[i-1].High
-		currLow := weeklySingleSymData[i-1].Low
+		prevHigh := weeklySingleSymData[i-1].High
+		prevLow := weeklySingleSymData[i-1].Low
 
-		// upper channel BO
-		if currClose > currHigh {
+		// previous high range bo
+		if currClose > prevHigh {
 			rangeBOIndex = i
 			rangeDirection = true
 			break
 		}
-		// lower channel BO
-		if currClose < currLow {
+		// previous low range bo
+		if currClose < prevLow {
+			rangeBOIndex = i
+			rangeDirection = false
+			break
+		}
+	}
+	//make sure bo is not in  in-week
+	if inWeek && weeklyDataLen-1 == rangeBOIndex {
+		return -1, false
+	}
+
+	return rangeBOIndex, rangeDirection
+}
+
+// returns range BO index and direction of that bo as bool
+// true for long and false for short for direction
+// if no bo returns -1, false
+func recentWAdvLevelBOIndex(weeklySingleSymData schemas.SingleSymData, limit, weeklyDataLen int, inWeek, long bool) (int, bool) {
+
+	rangeBOIndex := -1
+	rangeDirection := false
+	for i := weeklyDataLen - 1; i >= weeklyDataLen-limit; i-- {
+		currClose := weeklySingleSymData[i].Close
+		prevHigh2 := weeklySingleSymData[i-2].High
+		prevLow2 := weeklySingleSymData[i-2].Low
+
+		prevOpen := weeklySingleSymData[i-1].Open
+		prevClose := weeklySingleSymData[i-1].Close
+		prevLow := weeklySingleSymData[i-1].Low
+		prevHigh := weeklySingleSymData[i-1].High
+
+		//prev 2 bar range bo
+		if currClose > prevHigh2 {
+			//previous bar is adv test of previous 2 bar
+			advTest := isTest(!long, prevOpen, prevClose, prevLow, prevHigh, prevHigh2)
+			//prev bar should adv test of prev 2 high
+			if !advTest {
+				continue
+			}
+
+			rangeBOIndex = i
+			rangeDirection = true
+			break
+		}
+		//prev 2 bar range bo
+		if currClose < prevLow2 {
+			//previous bar is adv test of previous 2 bar
+			advTest := isTest(!long, prevOpen, prevClose, prevLow, prevHigh, prevLow2)
+			//prev bar should adv test of prev 2 high
+			if !advTest {
+				continue
+			}
 			rangeBOIndex = i
 			rangeDirection = false
 			break
