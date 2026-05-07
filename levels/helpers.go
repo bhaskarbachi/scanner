@@ -65,15 +65,10 @@ func recentWAdvLevelBOIndex(weeklySingleSymData schemas.SingleSymData, limit, we
 		prevHigh2 := weeklySingleSymData[i-2].High
 		prevLow2 := weeklySingleSymData[i-2].Low
 
-		prevOpen := weeklySingleSymData[i-1].Open
-		prevClose := weeklySingleSymData[i-1].Close
-		prevLow := weeklySingleSymData[i-1].Low
-		prevHigh := weeklySingleSymData[i-1].High
-
 		//prev 2 bar range bo
-		if currClose > prevHigh2 {
+		if long && currClose > prevHigh2 {
 			//previous bar is adv test of previous 2 bar
-			advTest := isTest(!long, prevOpen, prevClose, prevLow, prevHigh, prevHigh2)
+			advTest := isTest(!long, weeklySingleSymData[i-1], prevHigh2)
 			//prev bar should adv test of prev 2 high
 			if !advTest {
 				continue
@@ -84,9 +79,9 @@ func recentWAdvLevelBOIndex(weeklySingleSymData schemas.SingleSymData, limit, we
 			break
 		}
 		//prev 2 bar range bo
-		if currClose < prevLow2 {
+		if !long && currClose < prevLow2 {
 			//previous bar is adv test of previous 2 bar
-			advTest := isTest(!long, prevOpen, prevClose, prevLow, prevHigh, prevLow2)
+			advTest := isTest(!long, weeklySingleSymData[i-1], prevLow2)
 			//prev bar should adv test of prev 2 high
 			if !advTest {
 				continue
@@ -145,19 +140,8 @@ func bigFilter(inWeek, long bool, levelIndex int, level float64, weeklySingleSym
 	//filter 3: 2 bars fav test
 	var filter3 bool
 	if levelIndex <= weeklyDataLen-2 {
-		currOpen := weeklySingleSymData[weeklyDataLen-1].Open
-		currHigh := weeklySingleSymData[weeklyDataLen-1].High
-		currLow := weeklySingleSymData[weeklyDataLen-1].Low
-		currClose := weeklySingleSymData[weeklyDataLen-1].Close
-
-		currTest := isTest(long, currOpen, currClose, currLow, currHigh, level)
-
-		prevOpen := weeklySingleSymData[weeklyDataLen-2].Open
-		prevHigh := weeklySingleSymData[weeklyDataLen-2].High
-		prevLow := weeklySingleSymData[weeklyDataLen-2].Low
-		prevClose := weeklySingleSymData[weeklyDataLen-2].Close
-
-		prevTest := isTest(long, prevOpen, prevClose, prevLow, prevHigh, level)
+		currTest := isTest(long, weeklySingleSymData[weeklyDataLen-1], level)
+		prevTest := isTest(long, weeklySingleSymData[weeklyDataLen-2], level)
 
 		filter3 = currTest && prevTest
 	}
@@ -264,14 +248,14 @@ func inWeekFavCloseOfLevel(long bool, singleSymData schemas.SingleSymData, level
 	return false
 }
 
-func isTest(long bool, currOpen, currClose, currLow, currHigh, level float64) bool {
+func isTest(long bool, singleBar schemas.TOHLCV, level float64) bool {
 	var variation1, variation2 bool
 	if long {
-		variation1 = currClose > level && currOpen >= level && currLow <= level
-		variation2 = currClose >= level && currOpen > level && currLow <= level
+		variation1 = singleBar.Close > level && singleBar.Open >= level && singleBar.Low <= level
+		variation2 = singleBar.Close >= level && singleBar.Open > level && singleBar.Low <= level
 	} else {
-		variation1 = currClose < level && currOpen <= level && currHigh >= level
-		variation2 = currClose <= level && currOpen < level && currHigh >= level
+		variation1 = singleBar.Close < level && singleBar.Open <= level && singleBar.High >= level
+		variation2 = singleBar.Close <= level && singleBar.Open < level && singleBar.High >= level
 	}
 	return variation1 || variation2
 }
