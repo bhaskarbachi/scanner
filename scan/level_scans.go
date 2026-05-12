@@ -161,10 +161,9 @@ func (l levelScanData) weekly_bar_10_20_50_level_scan() {
 	finalShortList2 := levels.WBarChannelLevel(l.shortList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_20, false, l.inWeek)
 	finalLongList3 := levels.WBarChannelLevel(l.longList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_50, true, l.inWeek)
 	finalShortList3 := levels.WBarChannelLevel(l.shortList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_50, false, l.inWeek)
-	finalLongList := utils.AppendStringLists(finalLongList1, finalLongList2, finalLongList3)
-	finalShortList := utils.AppendStringLists(finalShortList1, finalShortList2, finalShortList3)
-	finalLongList = utils.UniqueStrings(finalLongList)
-	finalShortList = utils.UniqueStrings(finalShortList)
+	//combine multiple lists and remove duplicates
+	finalLongList := utils.UniqueStrings(finalLongList1, finalLongList2, finalLongList3)
+	finalShortList := utils.UniqueStrings(finalShortList1, finalShortList2, finalShortList3)
 	printLists(finalLongList, finalShortList)
 	exportToTLS("bar_10_20_50_Level", finalLongList, finalShortList)
 }

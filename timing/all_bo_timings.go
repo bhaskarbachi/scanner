@@ -19,11 +19,9 @@ func AllBOTimings(inWeek bool, dailyData, weeklyData schemas.AllSymData, dailyIn
 	longBOTiming := [][]string{longBOTiming1, longBOTiming2, longBOTiming3}
 	shortBOTiming := [][]string{shortBOTiming1, shortBOTiming2, shortBOTiming3}
 
-	bigLongList := utils.AppendStringLists(longBOTiming...)
-	bigShortList := utils.AppendStringLists(shortBOTiming...)
-
-	longList = utils.UniqueStrings(bigLongList)
-	shortList = utils.UniqueStrings(bigShortList)
+	//combine multiple lists into one single list and removing duplicates in it
+	longList = utils.UniqueStrings(longBOTiming...)
+	shortList = utils.UniqueStrings(shortBOTiming...)
 
 	return longList, shortList
 }

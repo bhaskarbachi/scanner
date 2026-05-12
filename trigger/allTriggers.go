@@ -19,12 +19,9 @@ func AllTriggers(dailyData schemas.AllSymData, dailyIndicators schemas.AllIndica
 	longTriggers := [][]string{longTrigger1, longTrigger2, longTrigger3, longTrigger4, longTrigger5, longTrigger6, longTrigger7, longTrigger8}
 	shortTriggers := [][]string{shortTrigger1, shortTrigger2, shortTrigger3, shortTrigger4, shortTrigger5, shortTrigger6, shortTrigger7, shortTrigger8}
 
-	//long trend
-	bigLongList := utils.AppendStringLists(longTriggers...)
-	longList = utils.UniqueStrings(bigLongList)
-	//short trend
-	bigShortList := utils.AppendStringLists(shortTriggers...)
-	shortList = utils.UniqueStrings(bigShortList)
+	//combine multiple lists and remove duplicate ones
+	longList = utils.UniqueStrings(longTriggers...)
+	shortList = utils.UniqueStrings(shortTriggers...)
 
 	return longList, shortList
 }
