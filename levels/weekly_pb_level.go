@@ -72,6 +72,11 @@ func (p *pbLevelData) isWPBLevel() bool {
 		p.level = p.weeklySingleSymData[p.levelIndex].Low
 	}
 
+	//pb level index should not same as range bo level index
+	if p.levelIndex == p.rangeBOIndex-1 {
+		return false
+	}
+
 	if !bigFilter(p.inWeek, p.long, p.levelIndex, p.level, p.weeklySingleSymData, p.dailySingleSymData, p.weeklyDataLen, p.dailyDataLen, false) {
 		return false
 	}
