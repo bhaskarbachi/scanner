@@ -9,6 +9,18 @@ func GetAllIndicatorsData(data schemas.AllSymData) schemas.AllIndicatorsData {
 	if err != nil {
 		panic(err)
 	}
+	donchianChannel_10, err := getDonchianChannel(data, 10)
+	if err != nil {
+		panic(err)
+	}
+	donchianChannel_20, err := getDonchianChannel(data, 20)
+	if err != nil {
+		panic(err)
+	}
+	donchianChannel_50, err := getDonchianChannel(data, 50)
+	if err != nil {
+		panic(err)
+	}
 
 	//calucalting ema indicators
 	ema_3, err := getEma(data, 3)
@@ -59,16 +71,19 @@ func GetAllIndicatorsData(data schemas.AllSymData) schemas.AllIndicatorsData {
 	}
 
 	return schemas.AllIndicatorsData{
-		DonchianChannel_5: donchianChannel_5,
-		Ema_3:             ema_3,
-		Ema_6:             ema_6,
-		Ema_9:             ema_9,
-		Ema_18:            ema_18,
-		Ema_50:            ema_50,
-		Macd_3_6_9:        macd_3_6_9,
-		Macd_12_26_9:      macd_12_26_9,
-		Macd_18_50_9:      macd_18_50_9,
-		Macd_50_100_9:     macd_50_100_9,
-		Macd_100_200_9:    macd_100_200_9,
+		DonchianChannel_5:  donchianChannel_5,
+		DonchianChannel_10: donchianChannel_10,
+		DonchianChannel_20: donchianChannel_20,
+		DonchianChannel_50: donchianChannel_50,
+		Ema_3:              ema_3,
+		Ema_6:              ema_6,
+		Ema_9:              ema_9,
+		Ema_18:             ema_18,
+		Ema_50:             ema_50,
+		Macd_3_6_9:         macd_3_6_9,
+		Macd_12_26_9:       macd_12_26_9,
+		Macd_18_50_9:       macd_18_50_9,
+		Macd_50_100_9:      macd_50_100_9,
+		Macd_100_200_9:     macd_100_200_9,
 	}
 }
