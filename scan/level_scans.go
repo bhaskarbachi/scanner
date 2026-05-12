@@ -48,22 +48,16 @@ func Level_scans(inWeek bool, weeklyData, dailyData schemas.AllSymData, weeklyIn
 		case 0:
 			return
 		case 1:
-			myLevelScanData.weekly_bar5_level_scan()
+			myLevelScanData.weekly_recent_bar5_channel_levels_scan()
 		case 2:
-			myLevelScanData.weekly_X_level_scan()
+			myLevelScanData.weekly_recent_rangeBO_levels_scan()
 		case 3:
-			myLevelScanData.weekly_first_Y_level_scan()
-		case 4:
-			myLevelScanData.weekly_rangeBO_level_scan()
-		case 5:
-			myLevelScanData.weekly_advTestBO_level_scan()
-		case 6:
 			myLevelScanData.weekly_paRev_level_scan()
-		case 7:
+		case 4:
 			myLevelScanData.weekly_pb_level_scan()
-		case 8:
+		case 5:
 			myLevelScanData.weekly_first_adv_bo_level_scan()
-		case 9:
+		case 6:
 			myLevelScanData.weekly_bar_10_20_50_level_scan()
 		default:
 			fmt.Println("wrong number")
@@ -98,39 +92,45 @@ func (l levelScanData) isFinalTrigger() ([]string, []string) {
 
 //--------------------------------------heleprs-----------------------------
 
-func (l levelScanData) weekly_bar5_level_scan() {
-	finalLongList := levels.WBarChannelLevel(l.longList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_5, true, l.inWeek)
-	finalShortList := levels.WBarChannelLevel(l.shortList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_5, false, l.inWeek)
+// weekly bar 5 levels
+// types of levels: channel level , x level , y level
+func (l levelScanData) weekly_recent_bar5_channel_levels_scan() {
+	//channel level
+	finalLongList1 := levels.WBarChannelLevel(l.longList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_5, true, l.inWeek)
+	finalShortList1 := levels.WBarChannelLevel(l.shortList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_5, false, l.inWeek)
+	//x level
+	finalLongList2 := levels.WXLevel(l.longList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_5, true, l.inWeek)
+	finalShortList2 := levels.WXLevel(l.shortList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_5, false, l.inWeek)
+	//first y level
+	finalLongList3 := levels.WFirstYLevel(l.longList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_5, true, l.inWeek)
+	finalShortList3 := levels.WFirstYLevel(l.shortList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_5, false, l.inWeek)
+
+	//combine multiple lists and remove duplicates
+	finalLongList := utils.UniqueStrings(finalLongList1, finalLongList2, finalLongList3)
+	finalShortList := utils.UniqueStrings(finalShortList1, finalShortList2, finalShortList3)
 	printLists(finalLongList, finalShortList)
-	exportToTLS("bar5Level", finalLongList, finalShortList)
+	exportToTLS("bar5ChannelLevels", finalLongList, finalShortList)
+	fmt.Println()
+	fmt.Println("recent bar 5 channel levels:")
+	fmt.Println("types of levels: x level, first y level, first channel bo level(channel level)")
 }
 
-func (l levelScanData) weekly_X_level_scan() {
-	finalLongList := levels.WXLevel(l.longList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_5, true, l.inWeek)
-	finalShortList := levels.WXLevel(l.shortList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_5, false, l.inWeek)
-	printLists(finalLongList, finalShortList)
-	exportToTLS("xLevel", finalLongList, finalShortList)
-}
+// recent weekly range(h/l) bo levels
+// types of levels: range bo, range adv test + bo of adv level
+func (l levelScanData) weekly_recent_rangeBO_levels_scan() {
+	finalLongList1 := levels.WRangeBOLevel(l.longList, l.weeklyData, l.dailyData, true, l.inWeek)
+	finalShortList1 := levels.WRangeBOLevel(l.shortList, l.weeklyData, l.dailyData, false, l.inWeek)
+	finalLongList2 := levels.WAdvLevelBOLevel(l.longList, l.weeklyData, l.dailyData, true, l.inWeek)
+	finalShortList2 := levels.WAdvLevelBOLevel(l.shortList, l.weeklyData, l.dailyData, false, l.inWeek)
 
-func (l levelScanData) weekly_first_Y_level_scan() {
-	finalLongList := levels.WFirstYLevel(l.longList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_5, true, l.inWeek)
-	finalShortList := levels.WFirstYLevel(l.shortList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_5, false, l.inWeek)
-	printLists(finalLongList, finalShortList)
-	exportToTLS("firstYLevel", finalLongList, finalShortList)
-}
-
-func (l levelScanData) weekly_rangeBO_level_scan() {
-	finalLongList := levels.WRangeBOLevel(l.longList, l.weeklyData, l.dailyData, true, l.inWeek)
-	finalShortList := levels.WRangeBOLevel(l.shortList, l.weeklyData, l.dailyData, false, l.inWeek)
+	//combine multiple lists and remove duplicates
+	finalLongList := utils.UniqueStrings(finalLongList1, finalLongList2)
+	finalShortList := utils.UniqueStrings(finalShortList1, finalShortList2)
 	printLists(finalLongList, finalShortList)
 	exportToTLS("rangeBOLevel", finalLongList, finalShortList)
-}
-
-func (l levelScanData) weekly_advTestBO_level_scan() {
-	finalLongList := levels.WAdvLevelBOLevel(l.longList, l.weeklyData, l.dailyData, true, l.inWeek)
-	finalShortList := levels.WAdvLevelBOLevel(l.shortList, l.weeklyData, l.dailyData, false, l.inWeek)
-	printLists(finalLongList, finalShortList)
-	exportToTLS("advTestBOLevel", finalLongList, finalShortList)
+	fmt.Println()
+	fmt.Println("recent weekly range(h/l) bo levels:")
+	fmt.Println("types of levels: range bo, range adv test + bo of adv level")
 }
 
 func (l levelScanData) weekly_paRev_level_scan() {
@@ -138,6 +138,8 @@ func (l levelScanData) weekly_paRev_level_scan() {
 	finalShortList := levels.WPaRevLevel(l.shortList, l.weeklyData, l.dailyData, false, l.inWeek)
 	printLists(finalLongList, finalShortList)
 	exportToTLS("paRevLevel", finalLongList, finalShortList)
+	fmt.Println()
+	fmt.Println("recent weekly pa rev level")
 }
 
 func (l levelScanData) weekly_pb_level_scan() {
@@ -145,6 +147,8 @@ func (l levelScanData) weekly_pb_level_scan() {
 	finalShortList := levels.WPBLevel(l.shortList, l.weeklyData, l.dailyData, false, l.inWeek)
 	printLists(finalLongList, finalShortList)
 	exportToTLS("pbLevel", finalLongList, finalShortList)
+	fmt.Println()
+	fmt.Println("weekly pull back level before range bo")
 }
 
 func (l levelScanData) weekly_first_adv_bo_level_scan() {
@@ -152,6 +156,8 @@ func (l levelScanData) weekly_first_adv_bo_level_scan() {
 	finalShortList := levels.WFirstAdvBOLevel(l.shortList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_5, false, l.inWeek)
 	printLists(finalLongList, finalShortList)
 	exportToTLS("firstAdvBOLevel", finalLongList, finalShortList)
+	fmt.Println()
+	fmt.Println("after recent bar 5 bo:: first adv range(h/l) BO")
 }
 
 func (l levelScanData) weekly_bar_10_20_50_level_scan() {
@@ -166,21 +172,20 @@ func (l levelScanData) weekly_bar_10_20_50_level_scan() {
 	finalShortList := utils.UniqueStrings(finalShortList1, finalShortList2, finalShortList3)
 	printLists(finalLongList, finalShortList)
 	exportToTLS("bar_10_20_50_Level", finalLongList, finalShortList)
+	fmt.Println()
+	fmt.Println("recent weekly bar 10/20/50 first BO")
 }
 
 func selectScansFromList() int {
 	fmt.Println()
 	fmt.Println("0. no scan-break scan")
 	fmt.Println("select below scans with timing and trigger:")
-	fmt.Println("1. weekly_bar5_level scan")
-	fmt.Println("2. weekly_x_level scan")
-	fmt.Println("3. weekly_first_y_level_scan")
-	fmt.Println("4. weekly_rangeBO_level_scan")
-	fmt.Println("5. weekly_advTestBO_level_scan")
-	fmt.Println("6. weekly_paRev_level_scan")
-	fmt.Println("7. weekly_pb_level_scan")
-	fmt.Println("8. weekly_first_adv_bo_level_scan")
-	fmt.Println("9. weekly_bar10/20/50_level_scan")
+	fmt.Println("1. weekly_recent_bar5_channel_levels_scan")
+	fmt.Println("2. weekly_recent_rangeBO_levels_scan")
+	fmt.Println("3. weekly_paRev_level_scan")
+	fmt.Println("4. weekly_pb_level_scan")
+	fmt.Println("5. weekly_first_adv_bo_level_scan")
+	fmt.Println("6. weekly_bar10/20/50_level_scan")
 
 	fmt.Print("your choince:")
 	var numberInput string
