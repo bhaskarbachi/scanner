@@ -59,6 +59,8 @@ func Level_scans(inWeek bool, weeklyData, dailyData schemas.AllSymData, weeklyIn
 			myLevelScanData.weekly_advTestBO_level_scan()
 		case 6:
 			myLevelScanData.weekly_paRev_level_scan()
+		case 7:
+			myLevelScanData.weekly_pb_level_scan()
 		default:
 			fmt.Println("wrong number")
 		}
@@ -134,6 +136,13 @@ func (l levelScanData) weekly_paRev_level_scan() {
 	exportToTLS("paRevLevel", finalLongList, finalShortList)
 }
 
+func (l levelScanData) weekly_pb_level_scan() {
+	finalLongList := levels.WPBLevel(l.longList, l.weeklyData, l.dailyData, true, l.inWeek)
+	finalShortList := levels.WPBLevel(l.shortList, l.weeklyData, l.dailyData, false, l.inWeek)
+	printLists(finalLongList, finalShortList)
+	exportToTLS("pbLevel", finalLongList, finalShortList)
+}
+
 func selectScansFromList() int {
 	fmt.Println()
 	fmt.Println("0. no scan-break scan")
@@ -144,6 +153,7 @@ func selectScansFromList() int {
 	fmt.Println("4. weekly_rangeBO_level_scan")
 	fmt.Println("5. weekly_advTestBO_level_scan")
 	fmt.Println("6. weekly_paRev_level_scan")
+	fmt.Println("7. weekly_pb_level_scan")
 
 	fmt.Print("your choince:")
 	var numberInput string

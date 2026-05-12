@@ -49,7 +49,7 @@ func WRangeBOLevel(symbols []string, weeklyData, dailyData schemas.AllSymData, l
 // check single sym has w range bo level
 func (r *rangeBOLevelData) isWRangeBOLevel() bool {
 	var recentRangeBoIndex int
-	//find recent range BO in given direction
+	//find recent range BO in any direction
 	recentRangeBoIndex, r.rangeBODir = recentWRangeBoIndex(r.weeklySingleSymData, r.howManyBarsLimit, r.weeklyDataLen, r.inWeek)
 
 	//if recnet weekly range bo not present or zero or
