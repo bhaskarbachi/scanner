@@ -63,6 +63,8 @@ func Level_scans(inWeek bool, weeklyData, dailyData schemas.AllSymData, weeklyIn
 			myLevelScanData.weekly_pb_level_scan()
 		case 8:
 			myLevelScanData.weekly_first_adv_bo_level_scan()
+		case 9:
+			myLevelScanData.weekly_bar_10_20_50_level_scan()
 		default:
 			fmt.Println("wrong number")
 		}
@@ -97,8 +99,8 @@ func (l levelScanData) isFinalTrigger() ([]string, []string) {
 //--------------------------------------heleprs-----------------------------
 
 func (l levelScanData) weekly_bar5_level_scan() {
-	finalLongList := levels.WBar5Level(l.longList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_5, true, l.inWeek)
-	finalShortList := levels.WBar5Level(l.shortList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_5, false, l.inWeek)
+	finalLongList := levels.WBarChannelLevel(l.longList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_5, true, l.inWeek)
+	finalShortList := levels.WBarChannelLevel(l.shortList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_5, false, l.inWeek)
 	printLists(finalLongList, finalShortList)
 	exportToTLS("bar5Level", finalLongList, finalShortList)
 }
@@ -152,6 +154,21 @@ func (l levelScanData) weekly_first_adv_bo_level_scan() {
 	exportToTLS("firstAdvBOLevel", finalLongList, finalShortList)
 }
 
+func (l levelScanData) weekly_bar_10_20_50_level_scan() {
+	finalLongList1 := levels.WBarChannelLevel(l.longList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_10, true, l.inWeek)
+	finalShortList1 := levels.WBarChannelLevel(l.shortList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_10, false, l.inWeek)
+	finalLongList2 := levels.WBarChannelLevel(l.longList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_20, true, l.inWeek)
+	finalShortList2 := levels.WBarChannelLevel(l.shortList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_20, false, l.inWeek)
+	finalLongList3 := levels.WBarChannelLevel(l.longList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_50, true, l.inWeek)
+	finalShortList3 := levels.WBarChannelLevel(l.shortList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_50, false, l.inWeek)
+	finalLongList := utils.AppendStringLists(finalLongList1, finalLongList2, finalLongList3)
+	finalShortList := utils.AppendStringLists(finalShortList1, finalShortList2, finalShortList3)
+	finalLongList = utils.UniqueStrings(finalLongList)
+	finalShortList = utils.UniqueStrings(finalShortList)
+	printLists(finalLongList, finalShortList)
+	exportToTLS("bar_10_20_50_Level", finalLongList, finalShortList)
+}
+
 func selectScansFromList() int {
 	fmt.Println()
 	fmt.Println("0. no scan-break scan")
@@ -164,6 +181,7 @@ func selectScansFromList() int {
 	fmt.Println("6. weekly_paRev_level_scan")
 	fmt.Println("7. weekly_pb_level_scan")
 	fmt.Println("8. weekly_first_adv_bo_level_scan")
+	fmt.Println("9. weekly_bar10/20/50_level_scan")
 
 	fmt.Print("your choince:")
 	var numberInput string

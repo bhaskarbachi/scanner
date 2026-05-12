@@ -2,7 +2,7 @@ package levels
 
 import "scanner/schemas"
 
-type bar5LevelData struct {
+type barChannelLevelData struct {
 	long                    bool
 	inWeek                  bool
 	weeklySingleSymData     schemas.SingleSymData
@@ -19,14 +19,14 @@ type bar5LevelData struct {
 
 // takes list of symbols
 // return list of symbols which have weekly bar channl(mostly bar 5) bo level
-func WBar5Level(symbols []string, weeklyData, dailyData schemas.AllSymData, weeklyBarChaneel schemas.DonchianChannelData, long bool, inWeek bool) []string {
+func WBarChannelLevel(symbols []string, weeklyData, dailyData schemas.AllSymData, weeklyBarChaneel schemas.DonchianChannelData, long bool, inWeek bool) []string {
 	result := make([]string, 0)
 
 	for _, sym := range symbols {
 		weeklySingleSymData := weeklyData[sym]
 		dailySingleSymData := dailyData[sym]
 
-		reqData := bar5LevelData{
+		reqData := barChannelLevelData{
 			long:                long,
 			inWeek:              inWeek,
 			weeklySingleSymData: weeklySingleSymData,
@@ -37,7 +37,11 @@ func WBar5Level(symbols []string, weeklyData, dailyData schemas.AllSymData, week
 			weeklyDataLen:       len(weeklySingleSymData),
 		}
 
-		if reqData.isWBar5Level() {
+		if len(reqData.upperChannel) == 0 {
+			continue
+		}
+
+		if reqData.isWBarChannelLevel() {
 			result = append(result, sym)
 		}
 
@@ -47,7 +51,7 @@ func WBar5Level(symbols []string, weeklyData, dailyData schemas.AllSymData, week
 }
 
 // check single sym has w bar 5 level
-func (b *bar5LevelData) isWBar5Level() bool {
+func (b *barChannelLevelData) isWBarChannelLevel() bool {
 	//find recent bar 5 bos
 	b.recentBarChannelBoIndex, b.channelBODir = recentWBarChannelBoIndex(b.weeklySingleSymData, b.upperChannel, b.lowerChannel)
 	//if recnet weekly bar 5 bo not present
@@ -81,7 +85,7 @@ func (b *bar5LevelData) isWBar5Level() bool {
 // from bar 5 bo BO: find bar which doesn't bo bar channel
 // above index + 2 is bar 5 BO level
 // return -1 if we can't find bar 5 BO level
-func (b *bar5LevelData) wfirstBarChannelBOIndex() int {
+func (b *barChannelLevelData) wfirstBarChannelBOIndex() int {
 	for i := b.recentBarChannelBoIndex - 1; i >= 0; i-- {
 		currClose := b.weeklySingleSymData[i].Close
 		currOpen := b.weeklySingleSymData[i].Open
