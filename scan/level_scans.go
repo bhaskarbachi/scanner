@@ -5,6 +5,7 @@ import (
 	"scanner/levels"
 	"scanner/schemas"
 	"scanner/timing"
+	"scanner/tl"
 	"scanner/trigger"
 	"scanner/utils"
 	"slices"
@@ -59,6 +60,8 @@ func Level_scans(inWeek bool, weeklyData, dailyData schemas.AllSymData, weeklyIn
 			myLevelScanData.weekly_first_adv_bo_level_scan()
 		case 6:
 			myLevelScanData.weekly_bar_10_20_50_level_scan()
+		case 7:
+			myLevelScanData.weekly_seq_tl_level_scan()
 		default:
 			fmt.Println("wrong number")
 		}
@@ -176,6 +179,16 @@ func (l levelScanData) weekly_bar_10_20_50_level_scan() {
 	fmt.Println("recent weekly bar 10/20/50 first BO")
 }
 
+func (l levelScanData) weekly_seq_tl_level_scan() {
+	finalLongList := tl.WSeqTLLevel(l.longList, true, l.inWeek, l.weeklyData, l.dailyData)
+	finalShortList := tl.WSeqTLLevel(l.shortList, false, l.inWeek, l.weeklyData, l.dailyData)
+	printLists(finalLongList, finalShortList)
+	exportToTLS("w_seq_tl", finalLongList, finalShortList)
+	fmt.Println()
+	fmt.Println("recent weekly seq TL (recent 1 and 2 pivots)")
+
+}
+
 func selectScansFromList() int {
 	fmt.Println()
 	fmt.Println("0. no scan-break scan")
@@ -186,6 +199,7 @@ func selectScansFromList() int {
 	fmt.Println("4. weekly_pb_level_scan")
 	fmt.Println("5. weekly_first_adv_bo_level_scan")
 	fmt.Println("6. weekly_bar10/20/50_level_scan")
+	fmt.Println("7. weekly_seq_tl_level_scan")
 
 	fmt.Print("your choince:")
 	var numberInput string

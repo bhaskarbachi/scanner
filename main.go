@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"scanner/data_process"
 	"scanner/indicators"
-	"scanner/tl"
+	"scanner/scan"
 )
 
 func in_week() bool {
@@ -36,10 +36,10 @@ func main() {
 	//all_scans.ControlScans(inWeek, dailyData, weeklyData, dailyIndicators, weeklyIndicators)
 
 	//scans
-	//scan.Level_scans(inWeek, weeklyData, dailyData, weeklyIndicators, dailyIndicators)
+	scan.Level_scans(inWeek, weeklyData, dailyData, weeklyIndicators, dailyIndicators)
 
-	dataLen := len(weeklyData["NAVA"])
-	fmt.Println(tl.GenWeeklyTL(true, dataLen-5, dataLen-4, weeklyData["NAVA"]))
+	// dataLen := len(weeklyData["NAVA"])
+	// fmt.Println(tl.GenWeeklyTL(true, dataLen-5, dataLen-4, weeklyData["NAVA"]))
 
 }
 

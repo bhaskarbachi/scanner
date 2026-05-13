@@ -13,7 +13,8 @@ type tlGenData struct {
 	slope                         float64
 }
 
-func GenWeeklyTL(isHighPivot bool, anchorIndex int, pricePointIndex int, singleWeeklyData schemas.SingleSymData) ([]float64, int) {
+// return TL values and interactive phase index
+func genWeeklyTL(isHighPivot bool, anchorIndex int, pricePointIndex int, singleWeeklyData schemas.SingleSymData) ([]float64, int) {
 
 	// updating anchor price and pirce point price
 	// based on high or low pivot with anchor and price point index
@@ -30,7 +31,8 @@ func GenWeeklyTL(isHighPivot bool, anchorIndex int, pricePointIndex int, singleW
 	return reqData.genTL()
 }
 
-func GenWeeklyTLIntoDaily(isHighPivot bool, anchorIndex int, pricePointIndex int, singleWeeklyData, singleDailyData schemas.SingleSymData) ([]float64, int) {
+// return TL values and interactive phase index
+func genWeeklyTLIntoDaily(isHighPivot bool, anchorIndex int, pricePointIndex int, singleWeeklyData, singleDailyData schemas.SingleSymData) ([]float64, int) {
 
 	// updating anchor price and pirce point price
 	// based on high or low pivot with anchor and price point index
