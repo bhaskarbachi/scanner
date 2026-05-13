@@ -14,6 +14,9 @@ func Ema3BendMD(dailyData schemas.AllSymData, dailyIndicators schemas.AllIndicat
 	short_list := []string{}
 
 	for sym, singleSymData := range dailyData {
+		if sym != "TITAGARH" {
+			continue
+		}
 		dataLen := len(singleSymData)
 		signal_3_6_9 := dailyIndicators.Macd_3_6_9.Signal[sym]
 		ema3 := dailyIndicators.Ema_3[sym]
@@ -33,7 +36,12 @@ func Ema3BendMD(dailyData schemas.AllSymData, dailyIndicators schemas.AllIndicat
 		//recent 3 ema bend
 		variation1 := isItEma3Bend(singleSymData, ema3, dataLen-1, upTrend)
 		//recent 3 ema bend in previous bar + next bar favoring close above 3 ema
-		variation2 := isItEma3Bend(singleSymData, ema3, dataLen-2, upTrend) && currentClose > currentEma3
+		var variation2 bool
+		if upTrend {
+			variation2 = isItEma3Bend(singleSymData, ema3, dataLen-2, upTrend) && currentClose > currentEma3
+		} else {
+			variation2 = isItEma3Bend(singleSymData, ema3, dataLen-2, upTrend) && currentClose < currentEma3
+		}
 
 		hasPatt := variation1 || variation2
 
