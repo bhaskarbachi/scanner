@@ -131,6 +131,9 @@ func bigFilter(inWeek, long bool, levelIndex int, level float64, weeklySingleSym
 		return filter1
 	}
 
+	//is it strched: more than 1 time gap series between level touch
+	streched := isStreched(weeklySingleSymData, level, levelIndex, weeklyDataLen, 2)
+
 	//filter 2: should have at least 3 recent bars should touch
 	var filter2 bool
 	if levelIndex <= weeklyDataLen-3 {
@@ -146,7 +149,7 @@ func bigFilter(inWeek, long bool, levelIndex int, level float64, weeklySingleSym
 		filter3 = currTest && prevTest
 	}
 
-	return filter1 || filter2 || filter3
+	return filter1 || (filter2 && !streched) || (filter3 && !streched)
 }
 
 // ---------------------------- helper to above functions---------------------------------------
@@ -258,4 +261,29 @@ func isTest(long bool, singleBar schemas.TOHLCV, level float64) bool {
 		variation2 = singleBar.Close <= level && singleBar.Open < level && singleBar.High >= level
 	}
 	return variation1 || variation2
+}
+
+// asks how many gaps ok between touchings
+// threshold: if it equal to threshold we stretched
+// it return true if we it is stretched
+func isStreched(singleSymData schemas.SingleSymData, level float64, levelIndex, dataLen, threshold int) bool {
+
+	var gapCount int
+	var isRecetlyCounted bool
+	for i := levelIndex; i < dataLen; i++ {
+		if !levelTouch(level, singleSymData, i, i+1) {
+			if isRecetlyCounted {
+				isRecetlyCounted = false
+			} else {
+				gapCount++
+				isRecetlyCounted = true
+			}
+		}
+
+		if gapCount == threshold {
+			return true
+		}
+
+	}
+	return false
 }
