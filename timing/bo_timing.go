@@ -102,7 +102,7 @@ func (r *reqData) isItTiming() bool {
 	}
 
 	//filter 1 :: limiting number of weekly bars from timing BO
-	if !r.filter1(4) {
+	if !r.filter1(5) {
 		return false
 	}
 
