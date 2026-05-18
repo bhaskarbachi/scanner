@@ -17,7 +17,7 @@ type xLevelData struct {
 }
 
 // takes list of symbols
-// return list of symbols which have weekly bar channl(mostly bar 5) bo level
+// return list of symbols which have weekly x level of given channel
 func WXLevel(symbols []string, weeklyData, dailyData schemas.AllSymData, weeklyBarChaneel schemas.DonchianChannelData, long bool, inWeek bool) []string {
 	result := make([]string, 0)
 
@@ -36,6 +36,10 @@ func WXLevel(symbols []string, weeklyData, dailyData schemas.AllSymData, weeklyB
 			weeklyDataLen:       len(weeklySingleSymData),
 		}
 
+		if len(reqData.upperChannel) == 0 {
+			continue
+		}
+
 		if reqData.isWXLevel() {
 			result = append(result, sym)
 		}
@@ -45,7 +49,7 @@ func WXLevel(symbols []string, weeklyData, dailyData schemas.AllSymData, weeklyB
 	return result
 }
 
-// check single sym has w bar 5 level
+// check single sym has w x level of give channel
 func (x *xLevelData) isWXLevel() bool {
 	//find recent bar 5 bos
 	var recentBarChannelBoIndex int

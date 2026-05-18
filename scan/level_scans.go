@@ -61,8 +61,10 @@ func Level_scans(inWeek bool, weeklyData, dailyData schemas.AllSymData, weeklyIn
 		case 6:
 			myLevelScanData.weekly_bar_10_20_50_level_scan()
 		case 7:
-			myLevelScanData.weekly_seq_tl_level_scan()
+			myLevelScanData.weekly_XLevel_10_20_50_level_scan()
 		case 8:
+			myLevelScanData.weekly_seq_tl_level_scan()
+		case 9:
 			myLevelScanData.weekly_counter_seq_tl_level_scan()
 		default:
 			fmt.Println("wrong number")
@@ -173,12 +175,47 @@ func (l levelScanData) weekly_bar_10_20_50_level_scan() {
 	finalLongList3 := levels.WBarChannelLevel(l.longList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_50, true, l.inWeek)
 	finalShortList3 := levels.WBarChannelLevel(l.shortList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_50, false, l.inWeek)
 	//combine multiple lists and remove duplicates
-	finalLongList := utils.UniqueStrings(finalLongList1, finalLongList2, finalLongList3)
-	finalShortList := utils.UniqueStrings(finalShortList1, finalShortList2, finalShortList3)
+	finalLongList4 := utils.UniqueStrings(finalLongList1, finalLongList2, finalLongList3)
+	finalShortList4 := utils.UniqueStrings(finalShortList1, finalShortList2, finalShortList3)
+
+	//wbar 5 channel level
+	finalLongList5 := levels.WBarChannelLevel(l.longList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_5, true, l.inWeek)
+	finalShortList5 := levels.WBarChannelLevel(l.shortList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_5, false, l.inWeek)
+
+	//removing bar 5 channel level symbols from list4
+	finalLongList := utils.ExcludingCommonElements(finalLongList4, finalLongList5)
+	finalShortList := utils.ExcludingCommonElements(finalShortList4, finalShortList5)
+
 	printLists(finalLongList, finalShortList)
 	exportToTLS("bar_10_20_50_Level", finalLongList, finalShortList)
 	fmt.Println()
 	fmt.Println("recent weekly bar 10/20/50 first BO")
+}
+
+func (l levelScanData) weekly_XLevel_10_20_50_level_scan() {
+	finalLongList1 := levels.WXLevel(l.longList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_10, true, l.inWeek)
+	finalShortList1 := levels.WXLevel(l.shortList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_10, false, l.inWeek)
+	finalLongList2 := levels.WXLevel(l.longList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_20, true, l.inWeek)
+	finalShortList2 := levels.WXLevel(l.shortList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_20, false, l.inWeek)
+	finalLongList3 := levels.WXLevel(l.longList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_50, true, l.inWeek)
+	finalShortList3 := levels.WXLevel(l.shortList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_50, false, l.inWeek)
+
+	//combine multiple lists and remove duplicates
+	finalLongList4 := utils.UniqueStrings(finalLongList1, finalLongList2, finalLongList3)
+	finalShortList4 := utils.UniqueStrings(finalShortList1, finalShortList2, finalShortList3)
+
+	//bar 5 x level
+	finalLongList5 := levels.WXLevel(l.longList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_5, true, l.inWeek)
+	finalShortList5 := levels.WXLevel(l.shortList, l.weeklyData, l.dailyData, l.weeklyIndicators.DonchianChannel_5, false, l.inWeek)
+
+	//removing bar 5 x level symbols from list4
+	finalLongList := utils.ExcludingCommonElements(finalLongList4, finalLongList5)
+	finalShortList := utils.ExcludingCommonElements(finalShortList4, finalShortList5)
+
+	printLists(finalLongList, finalShortList)
+	exportToTLS("xLevel_10_20_50_Level", finalLongList, finalShortList)
+	fmt.Println()
+	fmt.Println("recent weekly bar xLevel of 10/20/50")
 }
 
 func (l levelScanData) weekly_seq_tl_level_scan() {
@@ -188,7 +225,6 @@ func (l levelScanData) weekly_seq_tl_level_scan() {
 	exportToTLS("w_seq_tl", finalLongList, finalShortList)
 	fmt.Println()
 	fmt.Println("recent weekly seq TL (recent 1 and 2 pivots)")
-
 }
 
 func (l levelScanData) weekly_counter_seq_tl_level_scan() {
@@ -198,7 +234,6 @@ func (l levelScanData) weekly_counter_seq_tl_level_scan() {
 	exportToTLS("w_counter_seq_tl", finalLongList, finalShortList)
 	fmt.Println()
 	fmt.Println("recent weekly counter seq TL (recent 1 and 2 pivots)")
-
 }
 
 func selectScansFromList() int {
@@ -211,8 +246,9 @@ func selectScansFromList() int {
 	fmt.Println("4. weekly_pb_level_scan")
 	fmt.Println("5. weekly_first_adv_bo_level_scan")
 	fmt.Println("6. weekly_bar10/20/50_level_scan")
-	fmt.Println("7. weekly_seq_tl_level_scan")
-	fmt.Println("8. weekly_counter_seq_tl_level_scan")
+	fmt.Println("7. weekly_XLevel_10_20_50_level_scan")
+	fmt.Println("8. weekly_seq_tl_level_scan")
+	fmt.Println("9. weekly_counter_seq_tl_level_scan")
 
 	fmt.Print("your choice:")
 	var numberInput string
