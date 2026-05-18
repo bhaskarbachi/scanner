@@ -36,7 +36,13 @@ func main() {
 	//all_scans.ControlScans(inWeek, dailyData, weeklyData, dailyIndicators, weeklyIndicators)
 
 	//scans
-	scan.Level_scans(inWeek, weeklyData, dailyData, weeklyIndicators, dailyIndicators)
+	//timing scan
+	fmt.Println("------------------context bo timing scans-------------------------")
+	scan.Level_scans(inWeek, weeklyData, dailyData, weeklyIndicators, dailyIndicators, true)
+	fmt.Println()
+	fmt.Println("------------------good context without context bo timings scans-------------------------")
+	//good contexts without bo timing scan
+	scan.Level_scans(inWeek, weeklyData, dailyData, weeklyIndicators, dailyIndicators, false)
 
 	// dataLen := len(weeklyData["NAVA"])
 	// fmt.Println(tl.GenWeeklyTL(true, dataLen-5, dataLen-4, weeklyData["NAVA"]))

@@ -17,14 +17,18 @@ type levelScanData struct {
 	weeklyData, dailyData             schemas.AllSymData
 	weeklyIndicators, dailyIndicators schemas.AllIndicatorsData
 	longTiming, shortTiming           []string
+	longGoodContext, shortGoodContext []string
 	longTrigger, shortTrigger         []string
 	longList, shortList               []string
+	timingScan                        bool
 }
 
 // scan with timing from context and trigger(md) + with variable level(selected by user)
-func Level_scans(inWeek bool, weeklyData, dailyData schemas.AllSymData, weeklyIndicators, dailyIndicators schemas.AllIndicatorsData) {
+func Level_scans(inWeek bool, weeklyData, dailyData schemas.AllSymData, weeklyIndicators, dailyIndicators schemas.AllIndicatorsData, timingScan bool) {
 	//all bo timings
 	longTiming, shortTiming := timing.AllBOTimings(inWeek, dailyData, weeklyData, dailyIndicators, weeklyIndicators)
+	//good context without bo timings
+	longGoodContext, shortGoodContext := timing.GoodContextNOTimingAllBOTimings(inWeek, dailyData, weeklyData, dailyIndicators, weeklyIndicators)
 	//triggers(md)
 	longTrigger, shortTrigger := trigger.AllTriggers(dailyData, dailyIndicators)
 
@@ -36,8 +40,11 @@ func Level_scans(inWeek bool, weeklyData, dailyData schemas.AllSymData, weeklyIn
 		dailyIndicators:  dailyIndicators,
 		longTiming:       longTiming,
 		shortTiming:      shortTiming,
+		longGoodContext:  longGoodContext,
+		shortGoodContext: shortGoodContext,
 		longTrigger:      longTrigger,
 		shortTrigger:     shortTrigger,
+		timingScan:       timingScan,
 	}
 
 	//update long list and short list with symbols which have both timing(context) and trigger(md)
@@ -78,18 +85,28 @@ func Level_scans(inWeek bool, weeklyData, dailyData schemas.AllSymData, weeklyIn
 func (l levelScanData) isFinalTrigger() ([]string, []string) {
 	var longList, shortList []string
 	for sym := range l.weeklyData {
-		//up trend
-		//any timing present in above three lists
-		hasLongTiming := slices.Index(l.longTiming, sym) != -1
+
+		//contexts (long and short)
+		var hasLongContext, hasShortContext bool
+		if l.timingScan {
+			hasLongContext = slices.Index(l.longTiming, sym) != -1
+			hasShortContext = slices.Index(l.shortTiming, sym) != -1
+		} else {
+			hasLongContext = slices.Index(l.longGoodContext, sym) != -1
+			hasShortContext = slices.Index(l.shortGoodContext, sym) != -1
+		}
+
+		//triggers (long and short)
 		hasLongTrigger := slices.Index(l.longTrigger, sym) != -1
-		if hasLongTiming && hasLongTrigger {
+		hasShortTrigger := slices.Index(l.shortTrigger, sym) != -1
+
+		//long list
+		if hasLongContext && hasLongTrigger {
 			longList = append(longList, sym)
 		}
 
-		//down trend
-		hasShortTiming := slices.Index(l.shortTiming, sym) != -1
-		hasShortTrigger := slices.Index(l.shortTrigger, sym) != -1
-		if hasShortTiming && hasShortTrigger {
+		//short list
+		if hasShortContext && hasShortTrigger {
 			shortList = append(shortList, sym)
 		}
 	}

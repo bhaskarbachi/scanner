@@ -6,8 +6,6 @@ import (
 )
 
 func AllBOTimings(inWeek bool, dailyData, weeklyData schemas.AllSymData, dailyIndicators, weeklyIndicators schemas.AllIndicatorsData) ([]string, []string) {
-	//init return lists
-	longList, shortList := []string{}, []string{}
 
 	dailyBar5 := dailyIndicators.DonchianChannel_5
 	weekly_3_6_9 := weeklyIndicators.Macd_3_6_9
@@ -20,8 +18,8 @@ func AllBOTimings(inWeek bool, dailyData, weeklyData schemas.AllSymData, dailyIn
 	shortBOTiming := [][]string{shortBOTiming1, shortBOTiming2, shortBOTiming3}
 
 	//combine multiple lists into one single list and removing duplicates in it
-	longList = utils.UniqueStrings(longBOTiming...)
-	shortList = utils.UniqueStrings(shortBOTiming...)
+	longList := utils.UniqueStrings(longBOTiming...)
+	shortList := utils.UniqueStrings(shortBOTiming...)
 
 	return longList, shortList
 }
