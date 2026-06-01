@@ -157,21 +157,42 @@ func isWOOPattPresent(upTrend bool, singleSymData schemas.SingleSymData, dataLen
 	previousClose := singleSymData[dataLen-2].Close
 	currentOpen := singleSymData[dataLen-1].Open
 	previousOpen := singleSymData[dataLen-2].Open
+
+	currHigh := singleSymData[dataLen-1].High
+	currLow := singleSymData[dataLen-1].Low
+	prevHigh := singleSymData[dataLen-2].High
+	prevLow := singleSymData[dataLen-2].Low
 	if upTrend {
+
+		//color patterns
 		r_g := previousClose < previousOpen && currentClose > currentOpen
 		r := currentClose < currentOpen
+
+		//pa rev
+		pa_rev1 := currLow < prevLow && currentClose >= prevLow && currentOpen > prevLow
+		pa_rev2 := currLow < prevLow && currentClose > prevLow && currentOpen >= prevLow
+		pa_rev := pa_rev1 || pa_rev2
+
 		if wooLen == 2 {
-			return r_g
+			return r_g || pa_rev
 		} else {
-			return r_g || r
+			return r_g || r || pa_rev
 		}
 	} else {
+
+		//color patterns
 		g_r := previousClose > previousOpen && currentClose < currentOpen
 		g := currentClose > currentOpen
+
+		//pa rev
+		pa_rev1 := currHigh > prevHigh && currentClose <= prevHigh && currentOpen < prevHigh
+		pa_rev2 := currHigh > prevHigh && currentClose < prevHigh && currentOpen <= prevHigh
+		pa_rev := pa_rev1 || pa_rev2
+
 		if wooLen == 2 {
-			return g_r
+			return g_r || pa_rev
 		} else {
-			return g_r || g
+			return g_r || g || pa_rev
 		}
 	}
 }
