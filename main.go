@@ -36,6 +36,11 @@ func main() {
 	//all_scans.ControlScans(inWeek, dailyData, weeklyData, dailyIndicators, weeklyIndicators)
 
 	//scans
+	//ec of 3_6_9 signal trend + md
+	fmt.Println("------------------ec of 3_6_9 signal trend + md-------------------------")
+	scan.Ec_3_6_9_scan(dailyData, dailyIndicators)
+	fmt.Println()
+
 	//timing scan
 	fmt.Println("------------------context bo timing scans-------------------------")
 	scan.Level_scans(inWeek, weeklyData, dailyData, weeklyIndicators, dailyIndicators, true)

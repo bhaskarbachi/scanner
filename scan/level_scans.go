@@ -114,7 +114,7 @@ func (l levelScanData) all_weekly_level_scan() {
 		scanName = "good_context_without_bo_timing_all_weekly_levels"
 	}
 	exportToTLS(scanName, finalLongList, finalShortList)
-	
+
 	fmt.Println()
 	fmt.Println("types of levels: x level, first y level, first channel bo level(channel level)")
 	fmt.Println("range(h/l) BO, range(h/l) adv test + bo of adv level")
@@ -240,17 +240,4 @@ func (l levelScanData) weekly_seq_tl_level_scan() ([]string, []string) {
 	// fmt.Println()
 	// fmt.Println("weekly seq tl levels (recent 1 and 2 pivots)")
 	// fmt.Println("types of levels: trend seq tl, counter trend seq tl")
-}
-
-func printLists(finalLongList, finalShortList []string) {
-	fmt.Println()
-	fmt.Println("long:", len(finalLongList))
-	fmt.Println(finalLongList)
-	fmt.Println("short:", len(finalShortList))
-	fmt.Println(finalShortList)
-}
-
-func exportToTLS(fileName string, finalLongList, finalShortList []string) {
-	utils.WriteSymbolsToTLS(finalLongList, fileName+"_l", "timing")
-	utils.WriteSymbolsToTLS(finalShortList, fileName+"_s", "timing")
 }
