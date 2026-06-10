@@ -95,7 +95,7 @@ func (r *reqData) findSinglBOZeroIndex() {
 				return
 			}
 		} else {
-			if r.signal_3_6_9[i] < 0 {
+			if r.signal_3_6_9[i] > 0 {
 				r.signalBOIndex = i + 1
 				return
 			}
