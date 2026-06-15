@@ -1,6 +1,7 @@
 package trigger
 
 import (
+	"fmt"
 	"scanner/schemas"
 )
 
@@ -12,7 +13,8 @@ type woo_data struct {
 	upTrend                      bool
 }
 
-// woo 3-6-9 md: two bar woo + g-r or r-g in last two bars, one bar woo + g/r-g or r/ in last two bars
+// woo 3-6-9 md: two bar woo + g-r or r-g or pa rev in last two bars, one bar woo + r/r-g or g/g-r or pa rev in last two bars
+// or three bar woo with three bar rev or one extra bar with pa rev or color rev pattern
 // signalWoo: if it is true we look for signal ine other wise zero line woo
 func WOO_3_6_9_md(dailyData schemas.AllSymData, dailyIndicators schemas.AllIndicatorsData, signalWoo bool) ([]string, []string) {
 
@@ -44,15 +46,99 @@ func WOO_3_6_9_md(dailyData schemas.AllSymData, dailyIndicators schemas.AllIndic
 			singleSymData:  singleSymData,
 		}
 
-		//find recent woo len and trend
-		req.findWooBOIndex()
-		//no woo len
-		if req.wooLen == -1 || req.wooLen > 3 {
+		//find woo bo index from signal / zero line (and also updates trend
+		wooBOIndex := req.findWooBOIndex()
+		//no woo BO Index
+		if wooBOIndex == -1 {
 			continue
 		}
 
-		//filter for zero woo: macd need to tight woo(except three bar: where 1 free one allowed at start of woo)
-		if !signalWoo && !req.zero_woo_filter() {
+		//signal / zero line woo: only 3 bar woo is allowed(from signal / zero)
+		wooLen := req.dataLen - wooBOIndex
+		if wooLen > 3 {
+			continue
+		} else {
+			req.wooLen = wooLen
+		}
+
+		// filter for zero line woo: zero woo start at signal BO
+		if !signalWoo && !req.zero_woo_start_at_signal_BO() {
+			continue
+		}
+
+		//filter for zero line woo: all woo should be in zero woo space
+		if !signalWoo && !req.all_woo_in_zero_space() {
+			continue
+		}
+
+		//patterns in woo
+		if !req.isWOOPattPresent() {
+			continue
+		}
+
+		//should have structral reaction
+		if !isStructralReaction(singleSymData, req.upTrend, req.dataLen-1) {
+			continue
+		}
+
+		//if above all pass add it list according trend
+		if req.upTrend {
+			long_list = append(long_list, sym)
+		} else {
+			short_list = append(short_list, sym)
+		}
+
+	}
+
+	return long_list, short_list
+}
+
+// no need to be extact 3 bars from signal BO of macd(like above), instead it should first zero line woo after that signal BO
+func Loose_zero_woo_3_6_9(dailyData schemas.AllSymData, dailyIndicators schemas.AllIndicatorsData) ([]string, []string) {
+	//initialize result
+	long_list := []string{}
+	short_list := []string{}
+
+	for sym, singleSymData := range dailyData {
+		dataLen := len(singleSymData)
+
+		//macd , signal data
+		macd := dailyIndicators.Macd_3_6_9.Macd[sym]
+		signal := dailyIndicators.Macd_3_6_9.Signal[sym]
+
+		//only zero line
+		signal_or_zero := make([]float64, dataLen)
+
+		req := woo_data{
+			macd:           macd,
+			signal:         signal,
+			signal_or_zero: signal_or_zero,
+			dataLen:        dataLen,
+			singleSymData:  singleSymData,
+		}
+
+		//find woo bo index from signal / zero line (and also updates trend)
+		wooBOIndex := req.findWooBOIndex()
+		//no woo BO Index
+		if wooBOIndex == -1 {
+			continue
+		}
+
+		//signal / zero line woo: only 3 bar woo is allowed(from signal / zero)
+		wooLen := req.dataLen - wooBOIndex
+		if wooLen > 3 {
+			continue
+		} else {
+			req.wooLen = wooLen
+		}
+
+		// filter for zero line woo: after signal bo of macd >> only one zero line bo of macd is allowed
+		if !req.oneZeroBOAfterSignalBO() {
+			continue
+		}
+
+		//filter for zero line woo: all woo should be in zero woo space
+		if !req.all_woo_in_zero_space() {
 			continue
 		}
 
@@ -80,41 +166,39 @@ func WOO_3_6_9_md(dailyData schemas.AllSymData, dailyIndicators schemas.AllIndic
 
 // ----------------------------------------------------- helper functions ------------------------------------
 
-// find woo len and trend
-func (w *woo_data) findWooBOIndex() {
+// find woo bo index from signal / zero line and also updates trends in it
+func (w *woo_data) findWooBOIndex() int {
 	if w.signal[w.dataLen-1] > 0 && w.macd[w.dataLen-1] < w.signal[w.dataLen-1] {
 		for i := w.dataLen - 1; i > 0; i-- {
 			//no signal trend
 			if w.signal[i] <= 0 {
-				w.wooLen = -1 // if no crossover found
-				return
+				// if no crossover found
+				return -1
 			}
 			if w.signal[i] > 0 && w.macd[i] < w.signal_or_zero[i] && w.macd[i-1] >= w.signal_or_zero[i-1] {
 				w.upTrend = true
-				w.wooLen = w.dataLen - i
-				return
+				return i
 			}
 		}
 	} else if w.signal[w.dataLen-1] < 0 && w.macd[w.dataLen-1] > w.signal[w.dataLen-1] {
 		for i := w.dataLen - 1; i > 0; i-- {
 			//no signal trend
 			if w.signal[i] >= 0 {
-				w.wooLen = -1 // if no crossover found
-				return
+				// if no crossover found
+				return -1
 			}
 			if w.signal[i] < 0 && w.macd[i] > w.signal_or_zero[i] && w.macd[i-1] <= w.signal_or_zero[i-1] {
 				w.upTrend = false
-				w.wooLen = w.dataLen - i
-				return
+				return i
 			}
 		}
 	}
 	//if nothing happens
-	w.wooLen = -1
+	return -1
 }
 
-// filter for signal woo: macd need to tight woo(except three bar: where 1 free one allowed at start of woo)
-func (w *woo_data) zero_woo_filter() bool {
+// filter for signal woo: zero woo start at signal BO and all woo should be in zero woo space
+func (w *woo_data) zero_woo_start_at_signal_BO() bool {
 
 	//zero woo should start at signal woo
 	if w.upTrend {
@@ -126,30 +210,70 @@ func (w *woo_data) zero_woo_filter() bool {
 			return false
 		}
 	}
+	return true
+}
 
-	//is it really zero woo or signal woo
-	if w.upTrend {
-		switch w.wooLen {
-		case 1:
-			if w.macd[w.dataLen-1] > 0 {
-				return false
-			}
-		case 2, 3:
-			if w.macd[w.dataLen-1] > 0 || w.macd[w.dataLen-2] > 0 {
-				return false
-			}
+// filter for zero woo: all woo should in zero woo space
+func (w *woo_data) all_woo_in_zero_space() bool {
+
+	for i := w.dataLen - w.wooLen; i < w.dataLen; i++ {
+		notInSpace := false
+		if w.upTrend {
+			notInSpace = w.macd[i] > 0
+		} else {
+			notInSpace = w.macd[i] < 0
 		}
-	} else {
-		switch w.wooLen {
-		case 1:
-			if w.macd[w.dataLen-1] < 0 {
-				return false
-			}
-		case 2, 3:
-			if w.macd[w.dataLen-1] < 0 || w.macd[w.dataLen-2] < 0 {
-				return false
-			}
+
+		if notInSpace {
+			return false
 		}
+	}
+	return true
+}
+
+// filter: after signal bo of macd >> only one zero line bo of macd is allowed
+func (w *woo_data) oneZeroBOAfterSignalBO() bool {
+
+	signalBOIndex := -1
+	//find recent signal BO index
+	for i := w.dataLen - 2; i >= 0; i-- {
+		isBO := false
+		if w.upTrend {
+			isBO = w.macd[i] > w.signal[i]
+		} else {
+			isBO = w.macd[i] < w.signal[i]
+		}
+		if isBO {
+			signalBOIndex = i + 1
+			break
+		}
+	}
+
+	//no signal BO
+	if signalBOIndex == -1 {
+		fmt.Println("here")
+		return false
+	}
+
+	//from signal BO : macd should bo zero line only one time
+	zeroBOCount := 0
+	for i := signalBOIndex; i < w.dataLen; i++ {
+		isZeroBO := false
+		if w.upTrend {
+			isZeroBO = w.macd[i] < 0 && w.macd[i-1] >= 0
+		} else {
+			isZeroBO = w.macd[i] > 0 && w.macd[i-1] <= 0
+		}
+
+		if isZeroBO {
+			zeroBOCount += 1
+		}
+
+	}
+
+	//zro BO count should be 1
+	if zeroBOCount > 1 {
+		return false
 	}
 	return true
 }
