@@ -78,7 +78,7 @@ func PatternMD(dailyData schemas.AllSymData, dailyIndicators schemas.AllIndicato
 			test_6_ema := type1 || type2
 
 			if (colorPatt3 || colorPatt4) && test_6_ema && isStructralReaction(singleSymData, upTrend, dataLen-1) {
-				long_list = append(long_list, sym)
+				short_list = append(short_list, sym)
 			}
 		}
 
