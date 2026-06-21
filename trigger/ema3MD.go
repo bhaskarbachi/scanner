@@ -14,9 +14,6 @@ func Ema3BendMD(dailyData schemas.AllSymData, dailyIndicators schemas.AllIndicat
 	short_list := []string{}
 
 	for sym, singleSymData := range dailyData {
-		if sym != "TITAGARH" {
-			continue
-		}
 		dataLen := len(singleSymData)
 		signal_3_6_9 := dailyIndicators.Macd_3_6_9.Signal[sym]
 		ema3 := dailyIndicators.Ema_3[sym]
