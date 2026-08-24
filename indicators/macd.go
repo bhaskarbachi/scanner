@@ -6,7 +6,7 @@ import (
 	"scanner/schemas"
 )
 
-func getMacd(data schemas.AllSymData, m1Length, m2Length, signalLength int) (schemas.MacdData, error) {
+func getMacd(data schemas.AllSymData, m1Length, m2Length, signalLength int) schemas.MacdData {
 	// Initialize return data
 	macdValues := make(map[string][]float64)
 	signalValues := make(map[string][]float64)
@@ -14,7 +14,7 @@ func getMacd(data schemas.AllSymData, m1Length, m2Length, signalLength int) (sch
 	for symbol, singleSymData := range data {
 		tempMacd, tempSignal, err := macd(singleSymData, m1Length, m2Length, signalLength)
 		if err != nil {
-			return schemas.MacdData{}, err
+			panic(err)
 		}
 		macdValues[symbol] = tempMacd
 		signalValues[symbol] = tempSignal
@@ -23,7 +23,7 @@ func getMacd(data schemas.AllSymData, m1Length, m2Length, signalLength int) (sch
 	return schemas.MacdData{
 		Macd:   macdValues,
 		Signal: signalValues,
-	}, nil
+	}
 }
 
 func macd(data schemas.SingleSymData, m1Length, m2Length, signalLength int) ([]float64, []float64, error) {

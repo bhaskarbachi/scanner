@@ -6,20 +6,20 @@ import (
 	"scanner/schemas"
 )
 
-func getEma(data schemas.AllSymData, window int) (map[string][]float64, error) {
+func getEma(data schemas.AllSymData, window int) map[string][]float64 {
 
 	//initialize return data
-	emaValues := make(map[string][]float64)
+	emaValues := make(map[string][]float64, len(data))
 
 	for symbol, singleSymData := range data {
 		tempEma, err := emaGeneric(extractClosePrices(singleSymData), window)
 		if err != nil {
-			return nil, err
+			panic(err)
 		}
 		emaValues[symbol] = tempEma
 	}
 
-	return emaValues, nil
+	return emaValues
 }
 
 // Generic EMA function that works with any float64 slice

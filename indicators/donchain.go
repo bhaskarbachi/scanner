@@ -5,17 +5,18 @@ import (
 )
 
 // function to calculate donchian channel for all symbols in data
-func getDonchianChannel(data schemas.AllSymData, nbars int) (schemas.DonchianChannelData, error) {
+func getDonchianChannel(data schemas.AllSymData, nbars int) schemas.DonchianChannelData {
 
 	//initialize return data
-	upper := make(map[string][]float64)
-	lower := make(map[string][]float64)
+	dataLen := len(data)
+	upper := make(map[string][]float64, dataLen)
+	lower := make(map[string][]float64, dataLen)
 
 	for symbol, singleSymData := range data {
 
 		tempUpper, tempLower, err := donchianChannel(singleSymData, nbars)
 		if err != nil {
-			return schemas.DonchianChannelData{}, err
+			panic(err)
 		}
 		upper[symbol] = tempUpper
 		lower[symbol] = tempLower
@@ -24,7 +25,7 @@ func getDonchianChannel(data schemas.AllSymData, nbars int) (schemas.DonchianCha
 	return schemas.DonchianChannelData{
 		Upper: upper,
 		Lower: lower,
-	}, nil
+	}
 }
 
 func donchianChannel(data schemas.SingleSymData, nbars int) ([]float64, []float64, error) {

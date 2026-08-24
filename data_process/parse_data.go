@@ -7,7 +7,6 @@ import (
 	"os"
 	"scanner/schemas"
 	"strconv"
-	"strings"
 	"time"
 )
 
@@ -25,6 +24,18 @@ const (
 // Configuration
 const minRequiredBars = 30
 
+// Try different layouts
+var layouts = []string{
+	"2006-01-02T15:04:05-0700",
+	"2006-01-02",          // ISO date format (most common)
+	"01/02/2006",          // US date format
+	"02/01/2006",          // UK date format
+	"2006-01-02 15:04:05", // Date with time
+	"01-02-2006",          // US date with dashes
+	"02-01-2006",          // UK date with dashes
+	"2006/01/02",          // Alternative ISO format
+}
+
 // dateParser handles date parsing with format detection
 type dateParser struct {
 	detectedLayout string
@@ -38,30 +49,19 @@ func newDateParser() *dateParser {
 
 // Parse attempts to parse a date string, using cached format when possible
 func (dp *dateParser) Parse(dateStr string, row int) (time.Time, error) {
-	cleanDateStr := cleanDateString(dateStr)
 
 	// Try cached layout first
 	if dp.layoutDetected {
-		if date, err := time.Parse(dp.detectedLayout, cleanDateStr); err == nil {
+		if date, err := time.Parse(dp.detectedLayout, dateStr); err == nil {
 			return date, nil
 		}
 		// Reset if cached layout fails
 		dp.layoutDetected = false
 	}
 
-	// Try different layouts
-	layouts := []string{
-		"2006-01-02",          // ISO date format (most common)
-		"01/02/2006",          // US date format
-		"02/01/2006",          // UK date format
-		"2006-01-02 15:04:05", // Date with time
-		"01-02-2006",          // US date with dashes
-		"02-01-2006",          // UK date with dashes
-		"2006/01/02",          // Alternative ISO format
-	}
-
+	//if no cached layout or cacche one failed
 	for _, layout := range layouts {
-		if date, err := time.Parse(layout, cleanDateStr); err == nil {
+		if date, err := time.Parse(layout, dateStr); err == nil {
 			dp.detectedLayout = layout
 			dp.layoutDetected = true
 			return date, nil
@@ -79,6 +79,7 @@ func getDailyData(filePath string) (schemas.AllSymData, error) {
 	defer file.Close()
 
 	csvReader := csv.NewReader(file)
+	csvReader.ReuseRecord = true
 
 	// Read and validate header
 	header, err := csvReader.Read()
@@ -90,8 +91,9 @@ func getDailyData(filePath string) (schemas.AllSymData, error) {
 		return nil, fmt.Errorf("invalid header: expected at least 7 columns, got %d", len(header))
 	}
 
-	totalData := make(schemas.AllSymData)
+	totalData := make(schemas.AllSymData, schemas.SYM_ESTIMATION)
 	dateParser := newDateParser()
+	csvReader.FieldsPerRecord = 7
 
 	// Process records
 	for rowNum := 2; ; rowNum++ { // Start from 2 (header is row 1)
@@ -104,12 +106,11 @@ func getDailyData(filePath string) (schemas.AllSymData, error) {
 		}
 
 		if len(record) < 7 {
-			fmt.Printf("Skipping incomplete record at row %d (has %d columns)\n", rowNum, len(record))
-			continue
+			return nil, fmt.Errorf("expected at least 7 columns, but got %d", len(record))
 		}
 
 		// Parse all fields
-		symbol := strings.TrimSpace(record[symbolIndex])
+		symbol := record[symbolIndex]
 		if symbol == "" {
 			fmt.Printf("Skipping row %d: empty symbol\n", rowNum)
 			continue
@@ -182,30 +183,7 @@ func getDailyData(filePath string) (schemas.AllSymData, error) {
 	return totalData, nil
 }
 
-// Optimized cleanDateString with fewer string operations
-func cleanDateString(dateStr string) string {
-	dateStr = strings.TrimSpace(dateStr)
-
-	if len(dateStr) == 0 {
-		return dateStr
-	}
-
-	// Find first occurrence of 'T' or space
-	for i, char := range dateStr {
-		if char == 'T' || char == ' ' {
-			return dateStr[:i]
-		}
-	}
-
-	return dateStr
-}
-
 func parseFloat(valueStr string, row int, fieldName string) (float64, error) {
-	valueStr = strings.TrimSpace(valueStr)
-	if valueStr == "" {
-		return 0, fmt.Errorf("empty %s value in row %d", fieldName, row)
-	}
-
 	value, err := strconv.ParseFloat(valueStr, 64)
 	if err != nil {
 		return 0, fmt.Errorf("error parsing %s in row %d: %w", fieldName, row, err)
@@ -214,11 +192,6 @@ func parseFloat(valueStr string, row int, fieldName string) (float64, error) {
 }
 
 func parseInt(valueStr string, row int, fieldName string) (int, error) {
-	valueStr = strings.TrimSpace(valueStr)
-	if valueStr == "" {
-		return 0, fmt.Errorf("empty %s value in row %d", fieldName, row)
-	}
-
 	value, err := strconv.Atoi(valueStr)
 	if err != nil {
 		return 0, fmt.Errorf("error parsing %s in row %d: %w", fieldName, row, err)

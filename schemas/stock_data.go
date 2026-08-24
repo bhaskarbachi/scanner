@@ -2,6 +2,8 @@ package schemas
 
 import "time"
 
+const SYM_ESTIMATION = 600
+
 type TOHLCV struct {
 	Date   time.Time
 	Open   float64
