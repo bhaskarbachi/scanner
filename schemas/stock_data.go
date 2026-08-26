@@ -16,3 +16,12 @@ type TOHLCV struct {
 type SingleSymData []TOHLCV
 
 type AllSymData map[string]SingleSymData
+
+// ClosePrices extracts all close prices as a slice
+func (s SingleSymData) ClosePrices() []float64 {
+	prices := make([]float64, len(s))
+	for i, candle := range s {
+		prices[i] = candle.Close
+	}
+	return prices
+}

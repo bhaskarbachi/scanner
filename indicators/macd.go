@@ -36,7 +36,7 @@ func macd(data schemas.SingleSymData, m1Length, m2Length, signalLength int) ([]f
 	}
 
 	// Extract close prices
-	closePrices := extractClosePrices(data)
+	closePrices := data.ClosePrices()
 
 	// Calculate EMAs
 	m1Ema, err := emaGeneric(closePrices, m1Length)

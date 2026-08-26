@@ -12,7 +12,7 @@ func getEma(data schemas.AllSymData, window int) map[string][]float64 {
 	emaValues := make(map[string][]float64, len(data))
 
 	for symbol, singleSymData := range data {
-		tempEma, err := emaGeneric(extractClosePrices(singleSymData), window)
+		tempEma, err := emaGeneric(singleSymData.ClosePrices(), window)
 		if err != nil {
 			panic(err)
 		}
@@ -56,15 +56,6 @@ func emaGeneric(data []float64, window int) ([]float64, error) {
 	}
 
 	return emaValues, nil
-}
-
-// Extract close prices from SingleSymData
-func extractClosePrices(data schemas.SingleSymData) []float64 {
-	prices := make([]float64, len(data))
-	for i, candle := range data {
-		prices[i] = candle.Close
-	}
-	return prices
 }
 
 // Calculate average of a float64 slice
